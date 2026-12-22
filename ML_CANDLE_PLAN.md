@@ -95,6 +95,13 @@ looked good in 2026 (5 of 6 up shapes rose) but not in 2022 to May 2025 (5 of 11
 David gets: a list of every shape found (stock, date, shape, 5/20/60-day result) and a results page
 (each shape, the average of all 8, and any normal day for comparison).
 
+### Candle shape result (run Dec 22, 2026)
+4,551 cases in 2022-2024 and 1,399 in 2025, on 65 stocks. **None of the 8 shapes clearly beat a normal day in both periods.**
+All 8 together were right about half the time (2025: 52% / 50% / 53% after 5 / 20 / 60 days).
+Closest: evening star and three inside down after 60 days. Those stocks did worse than the other stocks in both periods,
+but most still rose, and the 2025 result could be luck. 2026 was not scanned.
+Files: `scripts/candle_shape_test.py`, `data/candle_shapes_list.csv`, `data/candle_shapes_results.csv`.
+
 ### Still open
 - The 27 boxes: how to test them
 - How to score the 3 ways, signal cutoffs, what result would convince us
