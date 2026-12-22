@@ -9,7 +9,8 @@ Planning notes that update `BACKTEST_PLAN.md`. Where the two differ, this file w
 - Saved in `data/mega_prices.csv.gz` (made by `scripts/get_mega_prices.py`), Jan 2021 to Dec 22, 2026.
   65 of the 68 have full history. SPCX (Jun 2026), SKHY (Jul 2026) and ANT (Nov 2026) are too new.
 - 3 rows have an open or low that does not fit the day's range: SHEL 2021-05-05, SHEL 2023-01-24, TM 2026-12-22.
-- Train Jan 2022 to May 2025, Validate Jun to Dec 2025, Test 2026 (checked once).
+- **Learn Jan 2022 to Dec 2024 (753 days), Test Jan to Dec 2025 (250 days), 2026 saved for one final check.**
+  (David changed this from Learn to May 2025 / Test Jun to Dec 2025, because that test was too short.)
 
 ## Step 2: Three ways
 1. David's rules (below)
@@ -58,7 +59,7 @@ so the test can show if position matters. (David dropped the low-only / high-onl
 - Position on day 1: low, mid or high
 - Size: move from day 1 open to day 3 close / average body of the 20 days before.
   Example: JNJ Jan 12-14 2026 = 12.73 / 1.35 = 9.4x
-These are only recorded. Train data shows whether they matter. On JNJ alone, size of 3x or more
+These are only recorded. The Learn data shows whether they matter. On JNJ alone, size of 3x or more
 looked good in 2026 (5 of 6 up shapes rose) but not in 2022 to May 2025 (5 of 11).
 
 **Number rules (Claude's guesses, used as they are; do not ask again):** average body = mean of |close - open| over the
@@ -81,9 +82,23 @@ looked good in 2026 (5 of 6 up shapes rose) but not in 2022 to May 2025 (5 of 11
 - 1 candle: big green, big red, hammer, hanging man, inverted hammer, shooting star, doji, spinning top
 - 2 candles: bullish engulfing, bearish engulfing
 
-## Step 3: How to test (not started)
+## Step 3: How to test
+**System: input -> model -> output.** Candle shapes first, the 27 boxes later.
+
+### Candle shapes (agreed)
+1. Learn: find every shape on every stock. Check the price 5, 20 and 60 trading days after its last candle.
+   For each shape: how often it went the way the shape says, and the average change. That is the prediction.
+2. Test: do the same on the new dates. That is what really happened.
+3. Compare predicted with real, for both numbers. No good/OK/bad labels. A gap near 0 means the prediction
+   was accurate; the real result shows whether the shape is useful.
+
+David gets: a list of every shape found (stock, date, shape, 5/20/60-day result) and a results page
+(each shape, the average of all 8, and any normal day for comparison).
+
+### Still open
+- The 27 boxes: how to test them
 - How to score the 3 ways, signal cutoffs, what result would convince us
-- Compare on Validate: price 7 vs 10 days; volume 8 days/10 degrees vs 10 days/15 degrees vs
+- Compare on 2025: price 7 vs 10 days; volume 8 days/10 degrees vs 10 days/15 degrees vs
   7 days/20 degrees vs simple average
 - Whether the old data should correct the box labels
 
