@@ -58,7 +58,7 @@ so the test can show if position matters. (David dropped the low-only / high-onl
 These are only recorded. Train data shows whether they matter. On JNJ alone, size of 3x or more
 looked good in 2026 (5 of 6 up shapes rose) but not in 2022 to May 2025 (5 of 11).
 
-**Number rules (suggested by Claude, not confirmed):** average body = mean of |close - open| over the
+**Number rules (Claude's guesses, used as they are; do not ask again):** average body = mean of |close - open| over the
 20 days before the shape. Big = 1x or more, small = 0.5x or less.
 - Morning star: big red; small, any color; big green closing above the middle of day 1's body. No gap needed
 - Three white soldiers: 3 greens, each closing higher, none small, upper wick at most 30% of the day's range
@@ -66,8 +66,7 @@ looked good in 2026 (5 of 6 up shapes rose) but not in 2022 to May 2025 (5 of 11
 - Three outside up: red; green whose body covers day 1's body; green closing above day 2's close
 - The four down shapes are exact mirrors
 
-**Not decided:** how the candle shape and the box combine. Idea: the box is the main signal, the
-shape makes it stronger or weaker.
+**Boxes and candle shapes stay separate (David).** They are not combined.
 
 **Saved for later:**
 - 3 candles, turning up: morning doji star, bullish abandoned baby, stick sandwich,
