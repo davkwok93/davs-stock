@@ -6,6 +6,9 @@ Planning notes that update `BACKTEST_PLAN.md`. Where the two differ, this file w
 ## Step 1: Data (done)
 - 68 mega caps, daily open, high, low, close, volume, adjusted for splits and dividends.
 - Jan 2022 to today, plus older prices from 2021 for the first look-backs.
+- Saved in `data/mega_prices.csv.gz` (made by `scripts/get_mega_prices.py`), Jan 2021 to Dec 22, 2026.
+  65 of the 68 have full history. SPCX (Jun 2026), SKHY (Jul 2026) and ANT (Nov 2026) are too new.
+- 3 rows have an open or low that does not fit the day's range: SHEL 2021-05-05, SHEL 2023-01-24, TM 2026-12-22.
 - Train Jan 2022 to May 2025, Validate Jun to Dec 2025, Test 2026 (checked once).
 
 ## Step 2: Three ways
