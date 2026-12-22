@@ -45,8 +45,11 @@ Sell H4 to H8, Wait the rest.
 
 ### Way 1: candle shapes (3 candles)
 **Use first (chosen):**
-- Up, at a low: morning star, three white soldiers, three inside up, three outside up
-- Down, at a high: evening star, three black crows, three inside down, three outside down
+- Up: morning star, three white soldiers, three inside up, three outside up
+- Down: evening star, three black crows, three inside down, three outside down
+
+Count every shape at any position. Only record whether the price was low, mid or high,
+so the test can show if position matters. (David dropped the low-only / high-only filter.)
 
 **Saved for later:**
 - 3 candles, turning up: morning doji star, bullish abandoned baby, stick sandwich,
