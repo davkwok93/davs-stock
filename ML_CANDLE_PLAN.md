@@ -51,6 +51,24 @@ Sell H4 to H8, Wait the rest.
 Count every shape at any position. Only record whether the price was low, mid or high,
 so the test can show if position matters. (David dropped the low-only / high-only filter.)
 
+**Include everything (David): no shape is filtered out.** For each shape, record:
+- Position on day 1: low, mid or high
+- Size: move from day 1 open to day 3 close / average body of the 20 days before.
+  Example: JNJ Jan 12-14 2026 = 12.73 / 1.35 = 9.4x
+These are only recorded. Train data shows whether they matter. On JNJ alone, size of 3x or more
+looked good in 2026 (5 of 6 up shapes rose) but not in 2022 to May 2025 (5 of 11).
+
+**Number rules (suggested by Claude, not confirmed):** average body = mean of |close - open| over the
+20 days before the shape. Big = 1x or more, small = 0.5x or less.
+- Morning star: big red; small, any color; big green closing above the middle of day 1's body. No gap needed
+- Three white soldiers: 3 greens, each closing higher, none small, upper wick at most 30% of the day's range
+- Three inside up: big red; green with its body inside day 1's body; green closing above day 1's open
+- Three outside up: red; green whose body covers day 1's body; green closing above day 2's close
+- The four down shapes are exact mirrors
+
+**Not decided:** how the candle shape and the box combine. Idea: the box is the main signal, the
+shape makes it stronger or weaker.
+
 **Saved for later:**
 - 3 candles, turning up: morning doji star, bullish abandoned baby, stick sandwich,
   three stars in the south, unique three river bottom
