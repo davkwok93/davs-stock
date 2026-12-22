@@ -1,0 +1,71 @@
+# ML candle: decisions so far
+
+Planning notes that update `BACKTEST_PLAN.md`. Where the two differ, this file wins.
+**Nothing runs until David says "let do this shit".** Do not ask for a go.
+
+## Step 1: Data (done)
+- 68 mega caps, daily open, high, low, close, volume, adjusted for splits and dividends.
+- Jan 2022 to today, plus older prices from 2021 for the first look-backs.
+- Train Jan 2022 to May 2025, Validate Jun to Dec 2025, Test 2026 (checked once).
+
+## Step 2: Three ways
+1. David's rules (below)
+2. XGBoost: small trees, 3 levels deep
+3. Small 1D CNN on the last 20 raw candles
+
+**Output card (each way):** expected change, chance it goes up, and comparison with the
+68-stock average, for the next 5 and 20 trading days.
+Signal: 20 days good + 5 days good or normal = Buy; 20 good + 5 bad = Buy, wait for a dip;
+20 normal = No edge; 20 bad = Avoid / sell.
+
+### Way 1: position + price + volume
+| Part | Setting (for now) |
+|---|---|
+| Price | Best-fit slope of last 7 closes / their average. Up or down at 20 degrees, scale 1 day = 1%, so +/-0.364% a day |
+| Volume | Best-fit slope of last 8 volumes / their average. Rising or falling at 10 degrees, scale 1 day = 10%, so +/-1.76% a day. A day at 2x or more the median of the 20 days before counts as that median |
+| Low | Today's close in the bottom 30% of the last 60 closes' range |
+| High | Today's close in the top 25% of the last 75 closes' range |
+| Mid | Everything else, and any day that is both low and high |
+
+Boxes (volume rising / flat / falling):
+| | Rising | Flat | Falling |
+|---|---|---|---|
+| Low, price up | L1 Strong buy | L2 继续观察 | L3 谨慎 |
+| Low, price flat | L4 Buy | L5 观察 | L6 等信号 |
+| Low, price down | L7 先等止跌 | L8 观察 | L9 谨慎 |
+| Mid, price up | M1 Strong buy | M2 继续观察 | M3 谨慎追高 |
+| Mid, price flat | M4 设止损观察 | M5 观察 | M6 等放量 |
+| Mid, price down | M7 先躲一下 | M8 偏谨慎 | M9 谨慎 |
+| High, price up | H1 别追高 | H2 谨慎持有 | H3 不买 |
+| High, price flat | H4 可卖出 | H5 卖出 | H6 减仓/卖出 |
+| High, price down | H7 卖出 | H8 减仓 | H9 观望 |
+
+Proposed groups for the test (not confirmed): Strong buy L1 M1, Buy L4, Stay away M7,
+Sell H4 to H8, Wait the rest.
+
+### Way 1: candle shapes (3 candles)
+**Use first (chosen):**
+- Up, at a low: morning star, three white soldiers, three inside up, three outside up
+- Down, at a high: evening star, three black crows, three inside down, three outside down
+
+**Saved for later:**
+- 3 candles, turning up: morning doji star, bullish abandoned baby, stick sandwich,
+  three stars in the south, unique three river bottom
+- 3 candles, turning down: evening doji star, bearish abandoned baby, two crows,
+  upside gap two crows, advance block, deliberation
+- 3 candles, either way: tri-star
+- 3 candles, continuing: tasuki gap, gap three methods, side-by-side white lines
+- 1 candle: big green, big red, hammer, hanging man, inverted hammer, shooting star, doji, spinning top
+- 2 candles: bullish engulfing, bearish engulfing
+
+## Step 3: How to test (not started)
+- How to score the 3 ways, signal cutoffs, what result would convince us
+- Compare on Validate: price 7 vs 10 days; volume 8 days/10 degrees vs 10 days/15 degrees vs
+  7 days/20 degrees vs simple average
+- Whether the old data should correct the box labels
+
+## Caution
+Settings were picked by eye on JNJ, partly on 2026 dates, so Test is not fully unseen for JNJ.
+
+## Shortcuts David uses
+- `www` = flowchart link + the whole plan. `a5` / `a10` = at most 5 / 10 lines.
