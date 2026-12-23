@@ -330,6 +330,20 @@ tr.port-total td { border-top: 2px solid var(--sep); font-weight: 600; }
 .bb-band.high { color: var(--green); }
 .bbcount { color: var(--muted); font-weight: 600; }
 
+/* CAN: reversal = big + bright, continuation = small + lighter */
+.can-way { white-space: nowrap; line-height: 1; }
+.can-way.rev { font-size: 21px; font-weight: 800; letter-spacing: .5px; }
+.can-way.con { font-size: 13px; font-weight: 500; }
+.can-way.up.rev   { color: #19f58a; }
+.can-way.up.con   { color: #a5dcbf; }
+.can-way.down.rev { color: #ff3d3d; }
+.can-way.down.con { color: #e9aaa8; }
+td.can-shape, td.can-after { white-space: nowrap; }
+.can-pos { color: var(--green); }
+.can-neg { color: var(--hot); }
+.can-note { color: var(--muted); font-size: 12.5px; margin: 10px 2px 0; }
+.can-note b { color: var(--text); }
+
 /* ---- phone / narrow screens ---- */
 @media (max-width: 760px) {
   .app { flex-direction: column; }
