@@ -109,6 +109,8 @@ continuation rankings: 26 different shapes. Every shape also needs a rise or a f
 ## CAN tab on the dashboard (live Dec 23, 2026)
 - Dashboard button Vol | BB | CAN: which mega stocks made one of the 26 shapes on the latest day. `scripts/candle_today.py`,
   run at the end of the daily refresh, writes `data/candles.json`
+- Hover (or tap) a shape name: drawing + one-line rule. Graph button with 1M / 3M / 6M / 1Y popup: UNH, COST and BAC only
+  for now (`CHART_TICKERS`). History page has CAN too: every shape since 2022 and what that stock did 5 / 20 days later
 - Direction = the one Bulkowski found: big and bright = reversal, small and lighter = continuation
 - The 5 and 20 day numbers use 2022 to now, so 2026 is no longer unseen for the shapes
 
