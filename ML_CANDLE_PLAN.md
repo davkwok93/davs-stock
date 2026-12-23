@@ -86,7 +86,9 @@ continuation rankings: 26 different shapes. Every shape also needs a rise or a f
   inverted hammer must not be one)
 - Wicks, agreed: long = at least 2x that day's body; little or no = at most 10% of the day's range; no wicks = each at
   most 5% of the range; fairly short (bearish doji star) = both added up at most 1x day 1's body
-- Still open: drifting (mat hold, rising 3 methods, falling 3 methods)
+- Downward price trend of days 2 to 4, agreed: day 4 closes below day 2 (mat hold, rising 3 methods); falling 3 methods
+  is the mirror, day 4 closes above day 2
+- All 26 shapes now have full rules. Not tested yet
 
 **Boxes and candle shapes stay separate (David).** They are not combined.
 
