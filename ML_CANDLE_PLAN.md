@@ -88,7 +88,11 @@ continuation rankings: 26 different shapes. Every shape also needs a rise or a f
   most 5% of the range; fairly short (bearish doji star) = both added up at most 1x day 1's body
 - Downward price trend of days 2 to 4, agreed: day 4 closes below day 2 (mat hold, rising 3 methods); falling 3 methods
   is the mirror, day 4 closes above day 2
-- All 26 shapes now have full rules. Not tested yet
+- All 26 shapes now have full rules. The 9 with more than 30 cases were tested Dec 23, 2026 (learn 2022-2024, test 2025,
+  2026 not used, direction = the one Bulkowski measured). **None clearly beat the other stocks on the same days in both
+  periods.** Our breakout percentages are close to his, but most of that is because the price already closes near that
+  edge. Files: `scripts/candle_shape_9_test.py`, `data/candle_shapes_9_list.csv`, `data/candle_shapes_9_results.csv`
+- Not decided: whether the 26, or these 9, replace the old 8 in the plan
 
 **Boxes and candle shapes stay separate (David).** They are not combined.
 
