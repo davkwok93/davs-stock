@@ -84,7 +84,9 @@ continuation rankings: 26 different shapes. Every shape also needs a rise or a f
 - Same price, agreed: within 0.1x the average body (matching low: the two closes; bullish separating lines: the two opens)
 - Doji, agreed: body at most 5% of that day's range (morning doji star, bearish doji star, bullish abandoned baby; the
   inverted hammer must not be one)
-- Still open: long / little / no / short wick, drifting
+- Wicks, agreed: long = at least 2x that day's body; little or no = at most 10% of the day's range; no wicks = each at
+  most 5% of the range; fairly short (bearish doji star) = both added up at most 1x day 1's body
+- Still open: drifting (mat hold, rising 3 methods, falling 3 methods)
 
 **Boxes and candle shapes stay separate (David).** They are not combined.
 
