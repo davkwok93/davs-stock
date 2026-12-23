@@ -75,7 +75,13 @@ function buildChartUrl(t) {
   } catch (e) { return "https://finance.yahoo.com/chart/" + t; }
 }
 function tickerLink(t) {
-  return `<a href="https://finance.yahoo.com/chart/${t}" data-chart="${t}" target="_blank" rel="noopener">${t}<span class="ext">↗</span></a>`;
+  return `<a href="https://finance.yahoo.com/chart/${t}" data-chart="${t}" target="_blank" rel="noopener">${t}<span class="ext">↗</span></a>` + graphBtn(t);
+}
+// little graph button -> price popup, only for tickers that have data/charts/<ticker>.json
+function graphBtn(t) {
+  if (!(CANDLES.charts || []).includes(t)) return "";
+  return `<button type="button" class="graph-btn" data-graph="${t}" title="Show the ${t} graph" aria-label="Show the ${t} graph">`
+    + `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M1.5 1.5v13h13" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4 11l3-4 2.5 2.5L14 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`;
 }
 // ＋ add-to-favorites button (Dashboard + History)
 function favBtn(t) {
@@ -298,14 +304,132 @@ function canWayCell(r) {
   const up = r.way > 0, w = up ? "up" : "down";
   return `<span class="can-way ${w} ${r.kind === "r" ? "rev" : "con"}">${r.kind === "r" ? w.toUpperCase() : w}</span>`;
 }
-const canAfter = v => !v ? "—" : `<span class="${v[0] > 0 ? "can-pos" : v[0] < 0 ? "can-neg" : ""}">${fmtPct(v[0])}</span>, up ${v[1]}%${v[2] < 30 ? "*" : ""}`;
+// what each shape looks like: before = needs a rise 1 / fall -1 first, q = the rule in one line, k = example candles [o,h,l,c]
+// (Two black gapping starts with the day before the shape)
+const SHAPE_INFO = {
+  "Bearish three-line strike": { before: -1, q: "After a fall: 3 red days with lower lows, then one green day that wipes out all 3.", k: [[85,88,66,69],[74,77,54,57],[62,65,41,44],[40,92,37,89]] },
+  "Bullish three-line strike": { before: 1, q: "After a rise: 3 green days with higher closes, then one red day that wipes out all 3.", k: [[15,34,12,31],[26,46,23,43],[38,59,35,56],[60,63,8,11]] },
+  "Three black crows": { before: 1, q: "After a rise: 3 tall red days in a row, each closing near its low and making a new low.", k: [[80,83,58,60],[68,70,40,42],[52,54,22,24]] },
+  "Evening star": { before: 1, q: "After a rise: a tall green day, a small one above it, then a tall red day that drops back at least halfway.", k: [[20,53,17,50],[57,63,54,61],[52,55,23,27]] },
+  "Upside tasuki gap": { before: 1, q: "After a rise: 2 green days with a gap up between them, then a red day that closes inside the gap.", k: [[15,36,12,33],[50,72,47,69],[60,64,38,41]] },
+  "Inverted hammer": { before: -1, q: "After a fall: a tall red day, then a small one below it with a long upper wick.", k: [[80,84,46,48],[40,68,33,34]] },
+  "Falling window": { before: -1, q: "After a fall: a gap down, so day 2's high is below day 1's low.", k: [[85,90,60,65],[45,50,22,27]] },
+  "Matching low": { before: -1, q: "After a fall: a tall red day, then another red day that closes at the same price.", k: [[85,88,36,40],[62,66,34,40]] },
+  "Bullish abandoned baby": { before: -1, q: "After a fall: a red day, a doji (opens and closes at almost the same price) fully below both neighbors, then a green day.", k: [[85,88,50,54],[30,38,22,30],[58,88,46,84]] },
+  "Two black gapping": { before: -1, q: "After a fall: a gap down, then 2 red days, the second with a lower high.", k: [[92,95,76,79],[58,62,42,45],[48,53,26,30]] },
+  "Morning star": { before: -1, q: "After a fall: a tall red day, a small one below it, then a tall green day that climbs back at least halfway.", k: [[80,83,47,50],[42,46,36,39],[48,76,46,73]] },
+  "Identical three crows": { before: 1, q: "After a rise: 3 tall red days, each opening near the last close.", k: [[85,88,62,65],[64,67,42,45],[46,49,22,25]] },
+  "Morning doji star": { before: -1, q: "After a fall: a tall red day, a doji (opens and closes at almost the same price) below it, then a tall green day.", k: [[82,85,48,52],[38,44,31,38],[48,78,46,74]] },
+  "Three white soldiers": { before: -1, q: "After a fall: 3 tall green days in a row, each closing higher and near its high.", k: [[20,42,17,40],[32,60,30,58],[48,78,46,76]] },
+  "Three outside up": { before: -1, q: "After a fall: a red day, a green day whose body covers it, then a higher close.", k: [[60,64,42,45],[40,72,36,68],[66,84,62,80]] },
+  "Bullish separating lines": { before: 1, q: "After a rise: a tall red day, then a tall green day that opens at the same price.", k: [[50,54,22,26],[50,82,47,78]] },
+  "Rising window": { before: 1, q: "After a rise: a gap up, so day 2's low is above day 1's high.", k: [[15,40,10,35],[55,78,50,73]] },
+  "Bearish doji star": { before: 1, q: "After a rise: a tall green day, then a doji (opens and closes at almost the same price) above it, with short wicks.", k: [[18,56,14,52],[66,71,61,66]] },
+  "Last engulfing top": { before: 1, q: "After a rise: a red day, then a green day whose body covers it.", k: [[58,62,36,40],[32,76,28,70]] },
+  "Mat hold": { before: 1, q: "After a rise: a tall green day, 3 small days that slip lower, then a tall green day that closes at a new high.", k: [[15,48,12,45],[58,62,49,53],[52,56,45,48],[46,50,36,40],[48,88,46,85]] },
+  "Falling 3 methods": { before: -1, q: "After a fall: a tall red day, 3 small days that climb inside its range, then a tall red day that closes lower.", k: [[80,84,28,32],[38,48,34,45],[44,55,41,52],[51,64,48,60],[55,58,12,16]] },
+  "Bearish engulfing": { before: 1, q: "After a rise: a green day, then a red day whose body covers it.", k: [[35,62,31,58],[66,70,22,26]] },
+  "Deliberation": { before: 1, q: "After a rise: 2 tall green days, then a small green day that opens near the last close.", k: [[15,40,12,38],[32,64,29,62],[63,74,59,69]] },
+  "Rising 3 methods": { before: 1, q: "After a rise: a tall green day, 3 small days that slip inside its range, then a tall green day that closes higher.", k: [[20,72,16,68],[62,66,52,55],[56,59,45,48],[49,52,36,40],[45,88,42,84]] },
+  "Concealing baby swallow": { before: -1, q: "After a fall: 2 tall red days with no wicks, a red day with a long upper wick, then a red day that covers it.", k: [[92,92,70,70],[72,72,50,50],[40,60,30,34],[64,64,22,22]] },
+  "Three stars in the south": { before: -1, q: "After a fall: a tall red day with a long lower wick, a smaller copy of it, then a red day with no wicks inside that one.", k: [[85,88,30,60],[72,75,42,58],[66,66,50,50]] },
+};
+function shapeSVG(name) {
+  const s = SHAPE_INFO[name], n = s.k.length, step = 34, x0 = 64, W = x0 + n * step, H = 150;
+  const hi = Math.max(...s.k.map(d => d[1])), lo = Math.min(...s.k.map(d => d[2]));
+  const Y = v => 12 + (hi - v) / (hi - lo) * (H - 24);
+  const y1 = Y((s.k[0][0] + s.k[0][3]) / 2), y0 = s.before > 0 ? Math.min(H - 6, y1 + 55) : Math.max(6, y1 - 55);
+  let g = `<line x1="8" y1="${y0}" x2="${x0 - 12}" y2="${y1}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 4"/>`;
+  s.k.forEach(([o, h, l, c], i) => {
+    const x = x0 + (i + .5) * step, col = name === "Two black gapping" && !i ? "var(--muted)" : c >= o ? "var(--green)" : "var(--hot)";
+    g += `<line x1="${x}" x2="${x}" y1="${Y(h)}" y2="${Y(l)}" stroke="${col}" stroke-width="2"/>`
+      + `<rect x="${x - 10}" y="${Y(Math.max(o, c))}" width="20" height="${Math.max(2, Y(Math.min(o, c)) - Y(Math.max(o, c)))}" fill="${col}"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${g}</svg>`;
+}
+let shapeTipAt = 0;
+function showShapeTip(el) {
+  const tip = document.getElementById("shape-tip"), name = el.dataset.shape;
+  if (!SHAPE_INFO[name]) return;
+  tip.innerHTML = `<b>${name}</b>${shapeSVG(name)}<p>${SHAPE_INFO[name].q}</p>`;
+  tip.classList.remove("hidden"); shapeTipAt = Date.now();
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+  tip.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + "px";
+}
+function hideShapeTip() { document.getElementById("shape-tip").classList.add("hidden"); }
+
+// ---------- graph popup: daily candles, 1M / 3M / 6M / 1Y ----------
+let GRAPH = null, graphMonths = 12, graphFrom = null;   // GRAPH = {ticker, rows: [[date,o,h,l,c], ...]}
+async function openGraph(t, from) {
+  graphFrom = from; GRAPH = null; graphMonths = 12;
+  document.getElementById("gm-title").textContent = t;
+  document.getElementById("gm-chart").innerHTML = `<div class="empty">Loading…</div>`;
+  document.getElementById("graph-modal").classList.remove("hidden");
+  document.querySelector("#graph-modal .modal-x").focus();
+  try {
+    const j = await fetch(`data/charts/${encodeURIComponent(t)}.json?t=` + Date.now()).then(r => { if (!r.ok) throw r.status; return r.json(); });
+    if (document.getElementById("gm-title").textContent !== t) return;    // another one was opened meanwhile
+    GRAPH = j; renderGraph();
+  } catch (e) { document.getElementById("gm-chart").innerHTML = `<div class="empty">Couldn't load the graph.</div>`; }
+}
+function closeGraph() {
+  const m = document.getElementById("graph-modal");
+  if (m.classList.contains("hidden")) return;
+  m.classList.add("hidden"); GRAPH = null;
+  if (graphFrom && graphFrom.isConnected) graphFrom.focus();
+}
+function renderGraph() {
+  document.querySelectorAll("#gm-range .chip").forEach(c => c.classList.toggle("active", +c.dataset.m === graphMonths));
+  if (!GRAPH) return;
+  const all = GRAPH.rows, end = all[all.length - 1], [ey, em, ed] = end[0].split("-").map(Number);
+  const s = new Date(Date.UTC(ey, em - 1 - graphMonths, 1));                       // same day N months back, capped at month end
+  s.setUTCDate(Math.min(ed, new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 1, 0)).getUTCDate()));
+  const from = s.toISOString().slice(0, 10), D = all.filter(d => d[0] > from), n = D.length;
+  const prev = all[all.length - n - 1], chg = (end[4] / (prev ? prev[4] : D[0][1]) - 1) * 100;   // from the close N months ago
+  document.getElementById("gm-title").innerHTML = `${GRAPH.ticker} <span class="gm-sub">$${end[4].toFixed(2)} on ${fmtDate(end[0])}</span> `
+    + `<span class="gm-sub ${chg >= 0 ? "can-pos" : "can-neg"}">${fmtPct(chg)} in ${graphMonths === 12 ? "1 year" : graphMonths + (graphMonths === 1 ? " month" : " months")}</span>`;
+  const box = document.getElementById("gm-chart"), W = box.clientWidth, H = box.clientHeight, padR = 54, padT = 14, padB = 24;
+  const hi = Math.max(...D.map(d => d[2])), lo = Math.min(...D.map(d => d[3])), u = (W - padR) / n;
+  const Y = v => padT + (hi - v) / (hi - lo || 1) * (H - padT - padB), X = i => (i + .5) * u;
+  const st = [.5, 1, 2, 5, 10, 20, 50, 100, 200].find(x => (hi - lo) / x <= 8) || 500;
+  let g = "";
+  for (let v = Math.ceil(lo / st) * st; v <= hi; v += st)
+    g += `<line x1="0" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W - padR + 6}" y="${Y(v) + 4}">$${+v.toFixed(2)}</text>`;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  let lastX = -99;
+  D.forEach((d, i) => {
+    const [, m, day] = d[0].split("-").map(Number), newMonth = i && d[0].slice(5, 7) !== D[i - 1][0].slice(5, 7);
+    const show = graphMonths === 1 ? i % 5 === 0 : newMonth, x = X(i);
+    if (show && x - lastX > 44 && x < W - padR - 24) {
+      g += `<text x="${x}" y="${H - 6}" text-anchor="middle">${MON[m - 1]}${graphMonths === 1 ? " " + day : ""}</text>`; lastX = x;
+    }
+    const col = d[4] >= d[1] ? "var(--green)" : "var(--hot)", bw = Math.min(u * .7, 26), t = Math.max(d[1], d[4]), b = Math.min(d[1], d[4]);
+    g += `<g><title>${fmtDate(d[0])}  Open $${d[1].toFixed(2)}  High $${d[2].toFixed(2)}  Low $${d[3].toFixed(2)}  Close $${d[4].toFixed(2)}</title>`
+      + `<line x1="${x}" x2="${x}" y1="${Y(d[2])}" y2="${Y(d[3])}" stroke="${col}"/>`
+      + `<rect x="${x - bw / 2}" y="${Y(t)}" width="${bw}" height="${Math.max(1, Y(b) - Y(t))}" fill="${col}"/></g>`;
+  });
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${GRAPH.ticker} daily candles">${g}</svg>`;
+}
+
+const canAfter = v => !v ? "—" : `<span class="${v[0] > 0 ? "can-pos" : v[0] < 0 ? "can-neg" : ""}">${fmtPct(v[0])}</span>, up ${v[1]}%${v[2] < 30 ? `<span title="Only ${v[2]} cases, too few to trust">*</span>` : ""}`;
 const DASH_CAN_COLS = [
   { key: "ticker", label: "Ticker", tdClass: "ticker", cell: tickerCell, sortVal: r => r.ticker },
   { key: "industry", label: "Industry", tdClass: "industry-cell", cell: r => indCell(secInd(r)), sortVal: r => secInd(r) },
-  { key: "overall", label: "Shape", tdClass: "can-shape", sepLeft: true, sortable: true, cell: r => `${r.shape} <b>(${r.overall}/${r.kind}${r.rank})</b>`, sortVal: r => r.overall },
+  { key: "overall", label: "Shape", tdClass: "can-shape", sepLeft: true, sortable: true, cell: r => `<span class="shape-name" tabindex="0" data-shape="${esc(r.shape)}">${r.shape}</span> <b>(${r.overall}/${r.kind}${r.rank})</b>`, sortVal: r => r.overall },
   { key: "way", label: "Direction", sortable: true, cell: canWayCell, sortVal: r => r.way * (r.kind === "r" ? 2 : 1) },
   { key: "d5", label: "After 5 days", tdClass: "can-after", group: "vol", sepLeft: true, sortable: true, cell: r => canAfter(r.d5), sortVal: r => r.d5 && r.d5[0] },
   { key: "d20", label: "After 20 days", tdClass: "can-after", group: "cap", sepLeft: true, sortable: true, cell: r => canAfter(r.d20), sortVal: r => r.d20 && r.d20[0] },
+];
+
+// History CAN sub-view: every past shape and what that stock really did next
+const canDid = v => v == null ? "—" : `<span class="${v > 0 ? "can-pos" : v < 0 ? "can-neg" : ""}">${fmtPct(v)}</span>`;
+const CAN_HIST_COLS = [
+  { key: "date", label: "Day", sortable: true, cell: r => fmtDate(r.date), sortVal: r => r.date },
+  { key: "ticker", label: "Ticker", tdClass: "ticker", cell: histTickerCell, sortVal: r => r.ticker },
+  ...DASH_CAN_COLS.slice(1, 4),
+  { key: "d5", label: "5d later", group: "vol", sepLeft: true, sortable: true, cell: r => canDid(r.d5), sortVal: r => r.d5 },
+  { key: "d20", label: "20d later", group: "cap", sepLeft: true, sortable: true, cell: r => canDid(r.d20), sortVal: r => r.d20 },
 ];
 
 // History BB sub-view: log of past band crossings
@@ -483,6 +607,7 @@ function applyHistMode(m) {
   document.querySelectorAll("#hist-mode .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
   document.getElementById("hist-vol").classList.toggle("hidden", m !== "vol");
   document.getElementById("hist-bb").classList.toggle("hidden", m !== "bb");
+  document.getElementById("hist-can").classList.toggle("hidden", m !== "can");
   renderHistory();
 }
 
@@ -971,13 +1096,6 @@ function renderDashCAN() {
   const rows = CANDLES.rows.filter(secOK);
   makeTable(document.getElementById("can-table"), DASH_CAN_COLS, rows, { key: "overall", dir: 1 },
     CANDLES.date ? "No shapes at last close." : "Candle data isn't ready yet.", null, r => "c#" + r.ticker + "#" + r.overall);
-  const n = CANDLES.normal;
-  document.getElementById("can-note").innerHTML = !n ? "" :
-    `<b>(42/c3)</b> = overall rank 42, continuation rank 3. <b>r</b> = reversal. `
-    + `<b>Direction</b> = where it usually broke out in Bulkowski's tests: big = reversal, small = continuation.<br>`
-    + `<b>After 5 / 20 days</b> = what happened after this shape on ${CANDLES.stocks} mega stocks since ${CANDLES.from.slice(0, 4)}: average change, and how often the price went up. `
-    + `<b>*</b> = under 30 cases.<br>`
-    + `<b>Any normal day:</b> after 5 days ${fmtPct(n.d5[0])}, up ${n.d5[1]}%. After 20 days ${fmtPct(n.d20[0])}, up ${n.d20[1]}%. A shape only helps if it beats this.`;
 }
 function renderDashBB() {
   const derive = r => { const d = bbSideGap(r, bbSide); return Object.assign({}, r, { _gap: d.gap, _band: d.band, _side: d.side, _count: d.count }); };
@@ -996,7 +1114,7 @@ let HIST_ROWS = [];
 let histTier = "mega", histBand = "g200", histRange = 90;  // range in days; 0 = all
 let histSearch = "";     // ticker search filter (History)
 let histPerPage = 500;   // rows per page on History (user-changeable, persists)
-let histMode = "vol";    // "vol" | "bb"
+let histMode = "vol";    // "vol" | "bb" | "can"
 // History BB filter state
 let BB_HIST_ROWS = [];
 let bbHistTier = "mega", bbHistSide = "low", bbHistProx = 0, bbHistRange = 90, bbHistSearch = "", bbHistPerPage = 500;
@@ -1027,6 +1145,7 @@ function isoDaysAgo(days) {
 }
 function renderHistory() {
   if (histMode === "bb") return renderBBHistory();
+  if (histMode === "can") return renderCANHistory();
   const tierPass = histTier === "all" ? (() => true) : (r => r.tier === histTier);
   const bandPass = histBand === "g200" ? (r => r.vpct >= 200)
                  : histBand === "y100" ? (r => r.vpct >= 100 && r.vpct < 200)
@@ -1041,6 +1160,24 @@ function renderHistory() {
     { perPage: histPerPage, perPageOptions: [250, 500, 1000, 10000],
       onPerPage: n => histPerPage = n,
       pagerEls: [document.getElementById("hist-pager-top"), document.getElementById("hist-pager-bot")] },
+    { key: "date", value: r => r.date });
+}
+let CAN_HIST_ROWS = [], canHistRange = 90, canHistSearch = "", canHistPerPage = 500;
+function loadCANHistory(j) {
+  CAN_HIST_ROWS = (j.rows || []).map(([date, ticker, s, d5, d20]) => {
+    const [shape, overall, kind, rank, way] = j.shapes[s], [sector, industry] = j.tickers[ticker];
+    return { date, ticker, tier: "mega", sector, industry, shape, overall, kind, rank, way, d5, d20 };
+  });
+}
+function renderCANHistory() {
+  const cutoff = canHistRange > 0 ? isoDaysAgo(canHistRange) : "";
+  const rows = CAN_HIST_ROWS.filter(r => r.date >= cutoff && (!canHistSearch || r.ticker.toLowerCase() === canHistSearch) && secOK(r));
+  document.getElementById("can-hist-count").textContent = `${rows.length} shapes` + dataThrough(CAN_HIST_ROWS);
+  makeTable(document.getElementById("can-hist-table"), CAN_HIST_COLS, rows,
+    { key: "date", dir: -1 }, "No shapes in range.", null, r => r.date + "#" + r.ticker + "#" + r.overall,
+    { perPage: canHistPerPage, perPageOptions: [250, 500, 1000, 10000],
+      onPerPage: n => canHistPerPage = n,
+      pagerEls: [document.getElementById("can-hist-pager-top"), document.getElementById("can-hist-pager-bot")] },
     { key: "date", value: r => r.date });
 }
 function renderBBHistory() {
@@ -1062,11 +1199,12 @@ function renderBBHistory() {
 
 async function boot() {
   const bust = "?t=" + Date.now();   // always fetch the freshest data (after the daily refresh)
-  const [home, hist, bbhist, candles] = await Promise.all([
+  const [home, hist, bbhist, candles, canhist] = await Promise.all([
     fetch("data/home.json" + bust).then(r => r.json()),
     fetch("data/history.json" + bust).then(r => r.json()),
     fetch("data/bb_history.json" + bust).then(r => r.json()).catch(() => ({ rows: [] })),
     fetch("data/candles.json" + bust).then(r => r.json()).catch(() => ({ rows: [] })),
+    fetch("data/candle_history.json" + bust).then(r => r.json()).catch(() => ({ rows: [] })),
   ]);
 
   // header rows: today's ACTUAL date (live from the viewer's clock),
@@ -1077,6 +1215,7 @@ async function boot() {
   document.getElementById("today").textContent =
     `Today ${fmtDate(today)} (${weekday(today)})`;
   CANDLES = candles;
+  loadCANHistory(canhist);
   HOME_DATE = home.date; HOME_VOL_DATE = home.vol_date || home.date;
   setAsof();
 
@@ -1161,6 +1300,15 @@ async function boot() {
   const bbhSearchEl = document.getElementById("bbh-search");
   bbhSearchEl.addEventListener("input", () => { bbHistSearch = bbhSearchEl.value.trim().toLowerCase(); renderBBHistory(); });
 
+  const canhRangeChips = document.querySelectorAll("#canh-range .chip");
+  canhRangeChips.forEach(c => c.onclick = () => {
+    canHistRange = +c.dataset.days;
+    canhRangeChips.forEach(x => x.classList.toggle("active", x === c));
+    renderCANHistory();
+  });
+  const canhSearchEl = document.getElementById("canh-search");
+  canhSearchEl.addEventListener("input", () => { canHistSearch = canhSearchEl.value.trim().toLowerCase(); renderCANHistory(); });
+
   // favorites: load local cache first (instant), then pull the one shared list
   loadLocal();
   setStatus("syncing");
@@ -1177,9 +1325,27 @@ async function boot() {
     if (a) a.href = buildChartUrl(a.dataset.chart);
   }, true);
 
+  // CAN: hover / focus / tap a shape name -> what it looks like
+  const shapeEl = e => e.target.closest && e.target.closest("[data-shape]");
+  document.addEventListener("mouseover", e => { const el = shapeEl(e); if (el) showShapeTip(el); });
+  let shapeTapAt = 0;       // phones send a fake "mouse left" right after a tap; ignore it
+  document.addEventListener("mouseout", e => { if (shapeEl(e) && Date.now() - shapeTapAt > 500) hideShapeTip(); });
+  document.addEventListener("focusin", e => { const el = shapeEl(e); if (el) showShapeTip(el); });
+  document.addEventListener("focusout", e => { if (shapeEl(e)) hideShapeTip(); });
+  document.addEventListener("click", e => { const el = shapeEl(e); if (el) { shapeTapAt = Date.now(); showShapeTip(el); } else hideShapeTip(); });
+  document.addEventListener("scroll", () => { if (Date.now() - shapeTipAt > 400) hideShapeTip(); }, true);   // a tap can nudge the page
+  // graph popup
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-graph]");
+    if (b) openGraph(b.dataset.graph, b);
+  });
+  document.querySelectorAll("#graph-modal [data-gclose]").forEach(el => el.onclick = closeGraph);
+  document.querySelectorAll("#gm-range .chip").forEach(c => c.onclick = () => { graphMonths = +c.dataset.m; renderGraph(); });
+  window.addEventListener("resize", () => { if (GRAPH) renderGraph(); });
+
   // signal modal close handlers
   document.querySelectorAll("#signal-modal [data-close]").forEach(el => el.onclick = closeSignalModal);
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSignalModal(); closeSellModal(); closePredictModal(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeGraph(); hideShapeTip(); closeSignalModal(); closeSellModal(); closePredictModal(); } });
 
   // prediction notes: load local, wire modal, pull synced copy
   loadPredictLocal();

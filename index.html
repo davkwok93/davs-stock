@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dav's Stock</title>
-<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="style.css?v=54">
 </head>
 <body>
 <div class="app">
@@ -91,7 +91,6 @@
         <div class="section-block">
           <h2 class="tier-title mega">Mega <span class="tier-sub">≥ $200B</span></h2>
           <div class="table-wrap"><table id="can-table" class="grid"></table></div>
-          <p class="can-note" id="can-note"></p>
         </div>
       </div>
     </section>
@@ -104,6 +103,7 @@
           <div class="mode-toggle" id="hist-mode">
             <button class="seg-btn active" data-mode="vol">Vol</button>
             <button class="seg-btn" data-mode="bb">BB</button>
+            <button class="seg-btn" data-mode="can">CAN</button>
           </div>
           <select class="sector-sel" title="Filter by sector"><option value="">All sectors</option></select>
         </div>
@@ -174,6 +174,25 @@
         <div class="pager" id="bb-hist-pager-top"></div>
         <div class="table-wrap"><table id="bb-hist-table" class="grid"></table></div>
         <div class="pager" id="bb-hist-pager-bot"></div>
+      </div>
+
+      <!-- History: CAN (candle shapes, mega only) -->
+      <div id="hist-can" class="hidden">
+        <div class="filters">
+          <div class="chip-group" id="canh-range">
+            <button class="chip" data-days="30">1M</button>
+            <button class="chip active" data-days="90">3M</button>
+            <button class="chip" data-days="180">6M</button>
+            <button class="chip" data-days="365">1Y</button>
+            <button class="chip" data-days="0">All</button>
+          </div>
+          <span class="filter-sep"></span>
+          <div class="search-box"><span class="search-ico">🔍</span><input type="search" id="canh-search" placeholder="Ticker" autocomplete="off" spellcheck="false"></div>
+          <span class="count" id="can-hist-count"></span>
+        </div>
+        <div class="pager" id="can-hist-pager-top"></div>
+        <div class="table-wrap"><table id="can-hist-table" class="grid"></table></div>
+        <div class="pager" id="can-hist-pager-bot"></div>
       </div>
     </section>
 
@@ -282,6 +301,22 @@
   </div>
 </div>
 
+<div id="shape-tip" class="shape-tip hidden" role="tooltip"></div>
+
+<div id="graph-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gm-title">
+  <div class="modal-backdrop" data-gclose></div>
+  <div class="modal-box graph-box">
+    <div class="modal-head"><span id="gm-title"></span><button class="modal-x" data-gclose aria-label="close">✕</button></div>
+    <div id="gm-chart"></div>
+    <div class="chip-group" id="gm-range">
+      <button class="chip" data-m="1">1M</button>
+      <button class="chip" data-m="3">3M</button>
+      <button class="chip" data-m="6">6M</button>
+      <button class="chip active" data-m="12">1Y</button>
+    </div>
+  </div>
+</div>
+
 <div id="signal-modal" class="modal hidden">
   <div class="modal-backdrop" data-close></div>
   <div class="modal-box">
@@ -290,6 +325,6 @@
   </div>
 </div>
 
-<script src="app.js?v=53"></script>
+<script src="app.js?v=54"></script>
 </body>
 </html>

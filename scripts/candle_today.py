@@ -3,7 +3,7 @@
 
 Called at the end of refresh_daily.py. Pulls full OHLC for the mega tier from Yahoo, finds every
 shape since STATS_START, and writes data/candles.json (latest day's shapes + what happened after
-each shape in the past). Rules are in ML_CANDLE_PLAN.md on the ML candle branch. "Average body" is
+each shape in the past), data/candle_history.json and data/charts/<ticker>.json. Rules are in ML_CANDLE_PLAN.md on the ML candle branch. "Average body" is
 the mean |close - open| of the 20 days before the shape.
 """
 import json
@@ -14,6 +14,9 @@ import pandas as pd
 from common import DATA, STOCK_CSV, UNIVERSE_CSV, finalized_cutoff
 
 OUT = DATA / "candles.json"
+HISTORY = DATA / "candle_history.json"
+CHARTS = DATA / "charts"           # one small price file per ticker for the graph popup
+CHART_TICKERS = ("UNH", "COST", "BAC")   # examples for now
 PRICE_START = "2021-01-01"
 STATS_START = "2022-01-01"
 SLOPE = .364      # % a day over the 3 closes before the shape = a rise / fall
@@ -148,11 +151,28 @@ def find_shapes(o, h, l, c):
     return out
 
 
+def snap_ties(v):
+    """v: day x (open, high, low, close). Yahoo's adjusted prices carry a little noise that differs on every download, so
+    two prices that were really equal come out a hair apart. Set a price equal to one from the same or the 5 days before
+    it when they differ by less than any real price tick, so "opens at yesterday's close" gives the same answer every day."""
+    flat = v.ravel().tolist()
+    for i in range(1, len(flat)):
+        x = flat[i]
+        tol = max(2e-4, 5e-7 * x)
+        for j in range(i - 1, max(-1, i - 24), -1):
+            if abs(flat[j] - x) <= tol:
+                flat[i] = flat[j]
+                break
+    return np.array(flat).reshape(v.shape)
+
+
 def scan(prices):
     """prices: long frame ticker/date/open/high/low/close. Returns (cases, every stock-day), with % change after AHEAD days."""
     cases, days = [], []
     for t, q in prices.groupby("ticker", sort=True):
         q = q.sort_values("date").reset_index(drop=True)
+        ohlc = ["open", "high", "low", "close"]
+        q[ohlc] = snap_ties(q[ohlc].to_numpy())
         base = q[["ticker", "date"]].copy()
         for k in AHEAD:
             base[f"d{k}"] = (q["close"].shift(-k) / q["close"] - 1) * 100
@@ -219,7 +239,38 @@ def download(tickers):
     d = pd.concat(parts, ignore_index=True)
     d["date"] = pd.to_datetime(d["date"]).dt.strftime("%Y-%m-%d")
     d = fill_blank_days(d).drop(columns="volume").dropna()
-    return d.round(4)     # drops float noise from price adjustment, so "same price" tests stay exact
+    return d.round(4)
+
+
+def write_charts(prices, latest):
+    """data/charts/<ticker>.json: a bit over 1 year of daily [date, open, high, low, close]. Returns the tickers written."""
+    CHARTS.mkdir(exist_ok=True)
+    start = (pd.Timestamp(latest) - pd.DateOffset(months=12, days=7)).strftime("%Y-%m-%d")
+    done = []
+    for t in CHART_TICKERS:
+        q = prices[(prices["ticker"] == t) & (prices["date"] >= start)].sort_values("date")
+        if q.empty:
+            continue
+        rows = q[["date", "open", "high", "low", "close"]].round(2).values.tolist()
+        (CHARTS / f"{t}.json").write_text(json.dumps({"ticker": t, "rows": rows}, separators=(",", ":")))
+        done.append(t)
+    return done
+
+
+def write_history(cases, mega):
+    """Every shape since STATS_START and what that stock did next, newest first.
+    Compact like bb_history.json: ticker and shape info live once, each row is an array in "fields" order."""
+    names = list(SHAPES)
+    ev = cases.sort_values(["date", "ticker"], ascending=False)
+    num = lambda v: None if pd.isna(v) else round(float(v), 1) + 0.0   # + 0.0 turns -0.0 into 0.0
+    rows = [[r.date, r.ticker, names.index(r.shape), *(num(getattr(r, f"d{k}")) for k in AHEAD)]
+            for r in ev.itertuples(index=False)]
+    HISTORY.write_text(json.dumps({
+        "fields": ["date", "ticker", "shape", *(f"d{k}" for k in AHEAD)],
+        "shapes": [[n, *SHAPES[n][2:]] for n in names],      # name, overall, kind, rank, way
+        "tickers": {t: [mega.at[t, "sector"], mega.at[t, "industry"]] for t in ev["ticker"].unique()},
+        "rows": rows}, separators=(",", ":")))
+    print(f"candle_history.json: {len(rows)} shapes")
 
 
 def build_candles():
@@ -232,13 +283,14 @@ def build_candles():
     prices = prices[prices["date"] <= latest]
     cases, days = scan(prices)
     stats = {n: after(cases[cases["shape"] == n]) for n in SHAPES}
+    write_history(cases, mega)
     rows = []
     for t, name in cases.loc[cases["date"] == latest, ["ticker", "shape"]].itertuples(index=False):
         n, _, overall, kind, rank, way = SHAPES[name]
         rows.append({"ticker": t, "tier": "mega", "sector": mega.at[t, "sector"], "industry": mega.at[t, "industry"],
                      "shape": name, "overall": overall, "kind": kind, "rank": rank, "way": way, **stats[name]})
     payload = {"date": latest, "generated": pd.Timestamp.now().isoformat(timespec="seconds"), "from": STATS_START,
-               "stocks": int(prices.loc[prices["date"] == latest, "ticker"].nunique()), "normal": after(days), "rows": rows}
+               "stocks": int(prices.loc[prices["date"] == latest, "ticker"].nunique()), "charts": write_charts(prices, latest), "normal": after(days), "rows": rows}
     OUT.write_text(json.dumps(payload))
     print(f"candles.json: {len(rows)} shapes on {latest} across {payload['stocks']} mega stocks")
 
