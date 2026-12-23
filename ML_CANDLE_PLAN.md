@@ -106,6 +106,12 @@ continuation rankings: 26 different shapes. Every shape also needs a rise or a f
 - 1 candle: big green, big red, hammer, hanging man, inverted hammer, shooting star, doji, spinning top
 - 2 candles: bullish engulfing, bearish engulfing
 
+## CAN tab on the dashboard (live Dec 23, 2026)
+- Dashboard button Vol | BB | CAN: which mega stocks made one of the 26 shapes on the latest day. `scripts/candle_today.py`,
+  run at the end of the daily refresh, writes `data/candles.json`
+- Direction = the one Bulkowski found: big and bright = reversal, small and lighter = continuation
+- The 5 and 20 day numbers use 2022 to now, so 2026 is no longer unseen for the shapes
+
 ## Charts (David's rule, applies to every graph)
 - Always have a button to switch between "1 year in 1 line" and a bigger view (half a year per line)
 - Fit the window with no sideways scroll, thin lines, and show the rule next to the shape
