@@ -10,6 +10,8 @@ Planning notes that update `BACKTEST_PLAN.md`. Where the two differ, this file w
   65 of the 68 have full history. SPCX (Jun 2026), SKHY (Jul 2026) and ANT (Nov 2026) are too new.
 - 3 rows have an open or low that does not fit the day's range: SHEL 2021-05-05, SHEL 2023-01-24, TM 2026-12-22.
 - **Learn Jan 2022 to Dec 2024 (753 days), Test Jan to Dec 2025 (250 days), 2026 saved for one final check.**
+  2026 is now used up for the candle shapes (the CAN tab counts it). It is still unseen for the 27 boxes, XGBoost and
+  CNN, except JNJ, AVGO, MU and BAC, whose 2026 boxes we have looked at.
   (David changed this from Learn to May 2025 / Test Jun to Dec 2025, because that test was too short.)
 
 ## Step 2: Three ways
@@ -47,8 +49,8 @@ Boxes (volume rising / flat / falling):
 Proposed groups for the test (not confirmed): Strong buy L1 M1, Buy L4, Stay away M7,
 Sell H4 to H8, Wait the rest.
 
-### Way 1: candle shapes (3 candles)
-**Use first (chosen):**
+### Way 1: candle shapes, the first 8 (tested Dec 22, 2026, loose rules)
+**Chosen first:**
 - Up: morning star, three white soldiers, three inside up, three outside up
 - Down: evening star, three black crows, three inside down, three outside down
 
@@ -70,7 +72,8 @@ looked good in 2026 (5 of 6 up shapes rose) but not in 2022 to May 2025 (5 of 11
 - Three outside up: red; green whose body covers day 1's body; green closing above day 2's close
 - The four down shapes are exact mirrors
 
-**New definitions, being settled (not used in any run yet).** The rules above were too loose. David chose
+### Way 1: candle shapes, the 26 (rules settled Dec 23, 2026)
+The rules above were too loose. David chose
 Thomas Bulkowski (thepatternsite.com) as the source, and the list is now the top 10 of his overall, reversal and
 continuation rankings: 26 different shapes. Every shape also needs a rise or a fall before it.
 - Tall, agreed: 1x the average body for shapes with 3 tall candles in a row (three white soldiers, three black crows,
@@ -92,25 +95,29 @@ continuation rankings: 26 different shapes. Every shape also needs a rise or a f
   2026 not used, direction = the one Bulkowski measured). **None clearly beat the other stocks on the same days in both
   periods.** Our breakout percentages are close to his, but most of that is because the price already closes near that
   edge. Files: `scripts/candle_shape_9_test.py`, `data/candle_shapes_9_list.csv`, `data/candle_shapes_9_results.csv`
+- Counts, 65 stocks, 2022-2025: rising window 1,687, falling window 1,217, bearish engulfing 1,013, last engulfing top 810,
+  two black gapping 485, three outside up 378, matching low 62, bearish doji star 52, three white soldiers 38. The other
+  17 have under 30 cases (4 have none), too few to test
 - Not decided: whether the 26, or these 9, replace the old 8 in the plan
 
 **Boxes and candle shapes stay separate (David).** They are not combined.
 
 **Saved for later:**
-- 3 candles, turning up: morning doji star, bullish abandoned baby, stick sandwich,
-  three stars in the south, unique three river bottom
+- 3 candles, turning up: stick sandwich,
+  unique three river bottom
 - 3 candles, turning down: evening doji star, bearish abandoned baby, two crows,
-  upside gap two crows, advance block, deliberation
+  upside gap two crows, advance block
 - 3 candles, either way: tri-star
-- 3 candles, continuing: tasuki gap, gap three methods, side-by-side white lines
-- 1 candle: big green, big red, hammer, hanging man, inverted hammer, shooting star, doji, spinning top
-- 2 candles: bullish engulfing, bearish engulfing
+- 3 candles, continuing: downside tasuki gap, gap three methods, side-by-side white lines
+- 1 candle: big green, big red, hammer, hanging man, shooting star, doji, spinning top
+- 2 candles: bullish engulfing
 
 ## CAN tab on the dashboard (live Dec 23, 2026)
 - Dashboard button Vol | BB | CAN: which mega stocks made one of the 26 shapes on the latest day. `scripts/candle_today.py`,
   run at the end of the daily refresh, writes `data/candles.json`
 - Hover (or tap) a shape name: drawing + one-line rule. Graph button with 1M / 3M / 6M / 1Y popup: UNH, COST and BAC only
-  for now (`CHART_TICKERS`). History page has CAN too: every shape since 2022 and what that stock did 5 / 20 days later
+  for now (`CHART_TICKERS`), with volume bars. History page has CAN too: every shape since 2022, what that stock did 5 / 20
+  days later, and a filter for UP / up / down / DOWN
 - Direction = the one Bulkowski found: big and bright = reversal, small and lighter = continuation
 - The 5 and 20 day numbers use 2022 to now, so 2026 is no longer unseen for the shapes
 
