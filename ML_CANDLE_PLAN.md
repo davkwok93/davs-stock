@@ -106,6 +106,10 @@ continuation rankings: 26 different shapes. Every shape also needs a rise or a f
 - 1 candle: big green, big red, hammer, hanging man, inverted hammer, shooting star, doji, spinning top
 - 2 candles: bullish engulfing, bearish engulfing
 
+## Charts (David's rule, applies to every graph)
+- Always have a button to switch between "1 year in 1 line" and a bigger view (half a year per line)
+- Fit the window with no sideways scroll, thin lines, and show the rule next to the shape
+
 ## Step 3: How to test
 **System: input -> model -> output.** Candle shapes first, the 27 boxes later.
 
