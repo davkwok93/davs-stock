@@ -70,6 +70,15 @@ looked good in 2026 (5 of 6 up shapes rose) but not in 2022 to May 2025 (5 of 11
 - Three outside up: red; green whose body covers day 1's body; green closing above day 2's close
 - The four down shapes are exact mirrors
 
+**New definitions, being settled (not used in any run yet).** The rules above were too loose. David chose
+Thomas Bulkowski (thepatternsite.com) as the source, and the list is now the top 10 of his overall, reversal and
+continuation rankings: 26 different shapes. Every shape also needs a rise or a fall before it.
+- Tall, agreed: 1x the average body for shapes with 3 tall candles in a row (three white soldiers, three black crows,
+  identical three crows); 1.5x for the other 13 shapes that use tall
+- Small, agreed: at most 0.5x the average body
+- Average body = mean of |close - open| over the 20 days before the shape
+- Still open: rise / fall before, near, same price, doji, long / no wick, drifting
+
 **Boxes and candle shapes stay separate (David).** They are not combined.
 
 **Saved for later:**
