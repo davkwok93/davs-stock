@@ -81,7 +81,8 @@ continuation rankings: 26 different shapes. Every shape also needs a rise or a f
   fall below -0.364%, flat in between (shape does not count). The 27 boxes keep their own 7 days
 - Near, agreed: "closes near its high / low" = in the top / bottom 30% of that day's range (soldiers, crows, inverted
   hammer day 1); "opens near the last close" = within 0.25x the average body (identical three crows, deliberation)
-- Still open: same price, doji, long / no wick, drifting
+- Same price, agreed: within 0.1x the average body (matching low: the two closes; bullish separating lines: the two opens)
+- Still open: doji, long / no wick, drifting
 
 **Boxes and candle shapes stay separate (David).** They are not combined.
 
