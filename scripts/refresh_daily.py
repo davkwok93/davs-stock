@@ -343,6 +343,11 @@ def main():
     build_history(panel, tier, sector, industry)
     build_bb_history(panel, tier, sector, industry)
     build_prices(panel)
+    try:                       # CAN tab; a problem here must never block the main data
+        from candle_today import build_candles
+        build_candles()
+    except Exception as e:
+        print(f"candles.json not updated: {e!r}")
     print("DONE.")
 
 

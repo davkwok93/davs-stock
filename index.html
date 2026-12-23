@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dav's Stock</title>
-<link rel="stylesheet" href="style.css?v=52">
+<link rel="stylesheet" href="style.css?v=53">
 </head>
 <body>
 <div class="app">
@@ -29,6 +29,7 @@
           <div class="mode-toggle" id="dash-mode">
             <button class="seg-btn active" data-mode="vol">Vol</button>
             <button class="seg-btn" data-mode="bb">BB</button>
+            <button class="seg-btn" data-mode="can">CAN</button>
           </div>
           <select class="sector-sel" title="Filter by sector"><option value="">All sectors</option></select>
         </div>
@@ -82,6 +83,15 @@
         <div class="section-block">
           <h2 class="tier-title large">Large <span class="tier-sub">$10B – $200B</span></h2>
           <div class="table-wrap"><table id="bb-large-table" class="grid"></table></div>
+        </div>
+      </div>
+
+      <!-- Dashboard: CAN (candle shapes made on the latest day, mega only) -->
+      <div id="dash-can" class="hidden">
+        <div class="section-block">
+          <h2 class="tier-title mega">Mega <span class="tier-sub">≥ $200B</span></h2>
+          <div class="table-wrap"><table id="can-table" class="grid"></table></div>
+          <p class="can-note" id="can-note"></p>
         </div>
       </div>
     </section>
@@ -280,6 +290,6 @@
   </div>
 </div>
 
-<script src="app.js?v=52"></script>
+<script src="app.js?v=53"></script>
 </body>
 </html>

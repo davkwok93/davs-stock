@@ -292,6 +292,22 @@ const DASH_BB_COLS = [
   { key: "_count", label: "#Cross 180d", group: "sig", sepLeft: true, sortable: true, cell: r => `<span class="bbcount">${r._count || 0}</span>`, sortVal: r => r._count },
 ];
 
+// Dashboard CAN sub-view: candle shapes the mega stocks made on the latest day.
+// r = reversal (big, bright), c = continuation (small, lighter); way = the direction Bulkowski measured
+function canWayCell(r) {
+  const up = r.way > 0, w = up ? "up" : "down";
+  return `<span class="can-way ${w} ${r.kind === "r" ? "rev" : "con"}">${r.kind === "r" ? w.toUpperCase() : w}</span>`;
+}
+const canAfter = v => !v ? "—" : `<span class="${v[0] > 0 ? "can-pos" : v[0] < 0 ? "can-neg" : ""}">${fmtPct(v[0])}</span>, up ${v[1]}%${v[2] < 30 ? "*" : ""}`;
+const DASH_CAN_COLS = [
+  { key: "ticker", label: "Ticker", tdClass: "ticker", cell: tickerCell, sortVal: r => r.ticker },
+  { key: "industry", label: "Industry", tdClass: "industry-cell", cell: r => indCell(secInd(r)), sortVal: r => secInd(r) },
+  { key: "overall", label: "Shape", tdClass: "can-shape", sepLeft: true, sortable: true, cell: r => `${r.shape} <b>(${r.overall}/${r.kind}${r.rank})</b>`, sortVal: r => r.overall },
+  { key: "way", label: "Direction", sortable: true, cell: canWayCell, sortVal: r => r.way * (r.kind === "r" ? 2 : 1) },
+  { key: "d5", label: "After 5 days", tdClass: "can-after", group: "vol", sepLeft: true, sortable: true, cell: r => canAfter(r.d5), sortVal: r => r.d5 && r.d5[0] },
+  { key: "d20", label: "After 20 days", tdClass: "can-after", group: "cap", sepLeft: true, sortable: true, cell: r => canAfter(r.d20), sortVal: r => r.d20 && r.d20[0] },
+];
+
 // History BB sub-view: log of past band crossings
 const BB_HIST_COLS = [
   { key: "date", label: "Day", sortable: true, cell: r => fmtDate(r.date), sortVal: r => r.date },
@@ -450,7 +466,7 @@ function rerenderCurrent() {
 let HOME_DATE = "", HOME_VOL_DATE = "";
 function setAsof() {
   if (!HOME_DATE) return;
-  const d = dashMode === "vol" ? HOME_VOL_DATE : HOME_DATE;
+  const d = dashMode === "vol" ? HOME_VOL_DATE : dashMode === "can" && CANDLES.date ? CANDLES.date : HOME_DATE;
   document.getElementById("asof").textContent = `Last market close ${fmtDate(d)} (${weekday(d)})`;
 }
 function applyDashMode(m) {
@@ -459,6 +475,7 @@ function applyDashMode(m) {
   document.querySelectorAll("#dash-mode .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
   document.getElementById("dash-vol").classList.toggle("hidden", m !== "vol");
   document.getElementById("dash-bb").classList.toggle("hidden", m !== "bb");
+  document.getElementById("dash-can").classList.toggle("hidden", m !== "can");
   renderDash();
 }
 function applyHistMode(m) {
@@ -931,11 +948,13 @@ function svgWorth() {
 // ---------- boot ----------
 let HOME_ROWS = [];
 let dashFilter = "both";
-let dashMode = "vol";              // "vol" | "bb"
+let dashMode = "vol";              // "vol" | "bb" | "can"
+let CANDLES = { rows: [] };        // data/candles.json (Dashboard CAN)
 let bbSide = "low";                // "low" | "high"  (Dashboard BB)
 let bbProx = 0;                    // proximity net %: 0 | 2 | 5  (Dashboard BB)
 function renderDash() {
   if (dashMode === "bb") return renderDashBB();
+  if (dashMode === "can") return renderDashCAN();
   const f = dashFilter;
   const pass = f === "g200" ? (r => r.vpct >= 200)
              : f === "y100" ? (r => r.vpct >= 100 && r.vpct < 200)
@@ -947,6 +966,18 @@ function renderDash() {
   const dashKey = r => "d#" + r.ticker;
   makeTable(document.getElementById("mega-table"), DASH_COLS, mega, { key: "vpct", dir: -1 }, empty, null, dashKey);
   makeTable(document.getElementById("large-table"), DASH_COLS, large, { key: "vpct", dir: -1 }, empty, null, dashKey);
+}
+function renderDashCAN() {
+  const rows = CANDLES.rows.filter(secOK);
+  makeTable(document.getElementById("can-table"), DASH_CAN_COLS, rows, { key: "overall", dir: 1 },
+    CANDLES.date ? "No shapes at last close." : "Candle data isn't ready yet.", null, r => "c#" + r.ticker + "#" + r.overall);
+  const n = CANDLES.normal;
+  document.getElementById("can-note").innerHTML = !n ? "" :
+    `<b>(42/c3)</b> = overall rank 42, continuation rank 3. <b>r</b> = reversal. `
+    + `<b>Direction</b> = where it usually broke out in Bulkowski's tests: big = reversal, small = continuation.<br>`
+    + `<b>After 5 / 20 days</b> = what happened after this shape on ${CANDLES.stocks} mega stocks since ${CANDLES.from.slice(0, 4)}: average change, and how often the price went up. `
+    + `<b>*</b> = under 30 cases.<br>`
+    + `<b>Any normal day:</b> after 5 days ${fmtPct(n.d5[0])}, up ${n.d5[1]}%. After 20 days ${fmtPct(n.d20[0])}, up ${n.d20[1]}%. A shape only helps if it beats this.`;
 }
 function renderDashBB() {
   const derive = r => { const d = bbSideGap(r, bbSide); return Object.assign({}, r, { _gap: d.gap, _band: d.band, _side: d.side, _count: d.count }); };
@@ -1031,10 +1062,11 @@ function renderBBHistory() {
 
 async function boot() {
   const bust = "?t=" + Date.now();   // always fetch the freshest data (after the daily refresh)
-  const [home, hist, bbhist] = await Promise.all([
+  const [home, hist, bbhist, candles] = await Promise.all([
     fetch("data/home.json" + bust).then(r => r.json()),
     fetch("data/history.json" + bust).then(r => r.json()),
     fetch("data/bb_history.json" + bust).then(r => r.json()).catch(() => ({ rows: [] })),
+    fetch("data/candles.json" + bust).then(r => r.json()).catch(() => ({ rows: [] })),
   ]);
 
   // header rows: today's ACTUAL date (live from the viewer's clock),
@@ -1044,6 +1076,7 @@ async function boot() {
   const today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
   document.getElementById("today").textContent =
     `Today ${fmtDate(today)} (${weekday(today)})`;
+  CANDLES = candles;
   HOME_DATE = home.date; HOME_VOL_DATE = home.vol_date || home.date;
   setAsof();
 
@@ -1057,7 +1090,7 @@ async function boot() {
     dashChips.forEach(x => x.classList.toggle("active", x.dataset.f === dashFilter)); // sync both bars
     renderDash();
   });
-  // Dashboard Vol / BB mode toggle + BB side/proximity chips
+  // Dashboard Vol / BB / CAN mode toggle + BB side/proximity chips
   document.querySelectorAll("#dash-mode .seg-btn").forEach(c => c.onclick = () => applyDashMode(c.dataset.mode));
   const bbSideChips = document.querySelectorAll("#bb-side .chip");
   bbSideChips.forEach(c => c.onclick = () => {
