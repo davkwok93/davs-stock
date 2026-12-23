@@ -82,7 +82,9 @@ continuation rankings: 26 different shapes. Every shape also needs a rise or a f
 - Near, agreed: "closes near its high / low" = in the top / bottom 30% of that day's range (soldiers, crows, inverted
   hammer day 1); "opens near the last close" = within 0.25x the average body (identical three crows, deliberation)
 - Same price, agreed: within 0.1x the average body (matching low: the two closes; bullish separating lines: the two opens)
-- Still open: doji, long / no wick, drifting
+- Doji, agreed: body at most 5% of that day's range (morning doji star, bearish doji star, bullish abandoned baby; the
+  inverted hammer must not be one)
+- Still open: long / little / no / short wick, drifting
 
 **Boxes and candle shapes stay separate (David).** They are not combined.
 
