@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dav's Stock</title>
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 <div class="app">
@@ -179,6 +179,14 @@
       <!-- History: CAN (candle shapes, mega only) -->
       <div id="hist-can" class="hidden">
         <div class="filters">
+          <div class="chip-group" id="canh-way">
+            <button class="chip active" data-w="">All</button>
+            <button class="chip" data-w="r1" title="Reversal up"><span class="can-way up rev">UP</span></button>
+            <button class="chip" data-w="c1" title="Continuation up"><span class="can-way up con">up</span></button>
+            <button class="chip" data-w="c-1" title="Continuation down"><span class="can-way down con">down</span></button>
+            <button class="chip" data-w="r-1" title="Reversal down"><span class="can-way down rev">DOWN</span></button>
+          </div>
+          <span class="filter-sep"></span>
           <div class="chip-group" id="canh-range">
             <button class="chip" data-days="30">1M</button>
             <button class="chip active" data-days="90">3M</button>
@@ -325,6 +333,6 @@
   </div>
 </div>
 
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
 </body>
 </html>

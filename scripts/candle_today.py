@@ -238,12 +238,12 @@ def download(tickers):
         parts.append(x)
     d = pd.concat(parts, ignore_index=True)
     d["date"] = pd.to_datetime(d["date"]).dt.strftime("%Y-%m-%d")
-    d = fill_blank_days(d).drop(columns="volume").dropna()
+    d = fill_blank_days(d).dropna(subset=["open", "high", "low", "close"])
     return d.round(4)
 
 
 def write_charts(prices, latest):
-    """data/charts/<ticker>.json: a bit over 1 year of daily [date, open, high, low, close]. Returns the tickers written."""
+    """data/charts/<ticker>.json: a bit over 1 year of daily [date, open, high, low, close, volume]. Returns the tickers written."""
     CHARTS.mkdir(exist_ok=True)
     start = (pd.Timestamp(latest) - pd.DateOffset(months=12, days=7)).strftime("%Y-%m-%d")
     done = []
@@ -251,7 +251,8 @@ def write_charts(prices, latest):
         q = prices[(prices["ticker"] == t) & (prices["date"] >= start)].sort_values("date")
         if q.empty:
             continue
-        rows = q[["date", "open", "high", "low", "close"]].round(2).values.tolist()
+        q = q.assign(volume=q["volume"].fillna(0).astype("int64"))
+        rows = q[["date", "open", "high", "low", "close", "volume"]].round(2).values.tolist()
         (CHARTS / f"{t}.json").write_text(json.dumps({"ticker": t, "rows": rows}, separators=(",", ":")))
         done.append(t)
     return done

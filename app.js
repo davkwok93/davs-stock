@@ -360,7 +360,7 @@ function showShapeTip(el) {
 function hideShapeTip() { document.getElementById("shape-tip").classList.add("hidden"); }
 
 // ---------- graph popup: daily candles, 1M / 3M / 6M / 1Y ----------
-let GRAPH = null, graphMonths = 12, graphFrom = null;   // GRAPH = {ticker, rows: [[date,o,h,l,c], ...]}
+let GRAPH = null, graphMonths = 12, graphFrom = null;   // GRAPH = {ticker, rows: [[date,o,h,l,c,volume], ...]}
 async function openGraph(t, from) {
   graphFrom = from; GRAPH = null; graphMonths = 12;
   document.getElementById("gm-title").textContent = t;
@@ -390,13 +390,15 @@ function renderGraph() {
   document.getElementById("gm-title").innerHTML = `${GRAPH.ticker} <span class="gm-sub">$${end[4].toFixed(2)} on ${fmtDate(end[0])}</span> `
     + `<span class="gm-sub ${chg >= 0 ? "can-pos" : "can-neg"}">${fmtPct(chg)} in ${graphMonths === 12 ? "1 year" : graphMonths + (graphMonths === 1 ? " month" : " months")}</span>`;
   const box = document.getElementById("gm-chart"), W = box.clientWidth, H = box.clientHeight, padR = 54, padT = 14, padB = 24;
+  const volH = Math.round((H - padT - padB) * .18), base = H - padB, vMax = Math.max(1, ...D.map(d => d[5] || 0));   // volume strip under the price
   const hi = Math.max(...D.map(d => d[2])), lo = Math.min(...D.map(d => d[3])), u = (W - padR) / n;
-  const Y = v => padT + (hi - v) / (hi - lo || 1) * (H - padT - padB), X = i => (i + .5) * u;
+  const Y = v => padT + (hi - v) / (hi - lo || 1) * (H - padT - padB - volH - 14), X = i => (i + .5) * u;
   const st = [.5, 1, 2, 5, 10, 20, 50, 100, 200].find(x => (hi - lo) / x <= 8) || 500;
   let g = "";
   for (let v = Math.ceil(lo / st) * st; v <= hi; v += st)
     g += `<line x1="0" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W - padR + 6}" y="${Y(v) + 4}">$${+v.toFixed(2)}</text>`;
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  g += `<text x="${W - padR + 6}" y="${base - volH + 9}">${fmtVol(vMax)}</text><text x="${W - padR + 6}" y="${base}">Vol</text>`;
   let lastX = -99;
   D.forEach((d, i) => {
     const [, m, day] = d[0].split("-").map(Number), newMonth = i && d[0].slice(5, 7) !== D[i - 1][0].slice(5, 7);
@@ -405,7 +407,8 @@ function renderGraph() {
       g += `<text x="${x}" y="${H - 6}" text-anchor="middle">${MON[m - 1]}${graphMonths === 1 ? " " + day : ""}</text>`; lastX = x;
     }
     const col = d[4] >= d[1] ? "var(--green)" : "var(--hot)", bw = Math.min(u * .7, 26), t = Math.max(d[1], d[4]), b = Math.min(d[1], d[4]);
-    g += `<g><title>${fmtDate(d[0])}  Open $${d[1].toFixed(2)}  High $${d[2].toFixed(2)}  Low $${d[3].toFixed(2)}  Close $${d[4].toFixed(2)}</title>`
+    g += `<g><title>${fmtDate(d[0])}  Open $${d[1].toFixed(2)}  High $${d[2].toFixed(2)}  Low $${d[3].toFixed(2)}  Close $${d[4].toFixed(2)}  Vol ${fmtVol(d[5])}</title>`
+      + `<rect class="vol" x="${x - bw / 2}" y="${base - (d[5] || 0) / vMax * volH}" width="${bw}" height="${(d[5] || 0) / vMax * volH}" fill="${col}" fill-opacity=".5"/>`
       + `<line x1="${x}" x2="${x}" y1="${Y(d[2])}" y2="${Y(d[3])}" stroke="${col}"/>`
       + `<rect x="${x - bw / 2}" y="${Y(t)}" width="${bw}" height="${Math.max(1, Y(b) - Y(t))}" fill="${col}"/></g>`;
   });
@@ -1162,7 +1165,7 @@ function renderHistory() {
       pagerEls: [document.getElementById("hist-pager-top"), document.getElementById("hist-pager-bot")] },
     { key: "date", value: r => r.date });
 }
-let CAN_HIST_ROWS = [], canHistRange = 90, canHistSearch = "", canHistPerPage = 500;
+let CAN_HIST_ROWS = [], canHistWay = "", canHistRange = 90, canHistSearch = "", canHistPerPage = 500;
 function loadCANHistory(j) {
   CAN_HIST_ROWS = (j.rows || []).map(([date, ticker, s, d5, d20]) => {
     const [shape, overall, kind, rank, way] = j.shapes[s], [sector, industry] = j.tickers[ticker];
@@ -1171,7 +1174,7 @@ function loadCANHistory(j) {
 }
 function renderCANHistory() {
   const cutoff = canHistRange > 0 ? isoDaysAgo(canHistRange) : "";
-  const rows = CAN_HIST_ROWS.filter(r => r.date >= cutoff && (!canHistSearch || r.ticker.toLowerCase() === canHistSearch) && secOK(r));
+  const rows = CAN_HIST_ROWS.filter(r => r.date >= cutoff && (!canHistWay || r.kind + r.way === canHistWay) && (!canHistSearch || r.ticker.toLowerCase() === canHistSearch) && secOK(r));
   document.getElementById("can-hist-count").textContent = `${rows.length} shapes` + dataThrough(CAN_HIST_ROWS);
   makeTable(document.getElementById("can-hist-table"), CAN_HIST_COLS, rows,
     { key: "date", dir: -1 }, "No shapes in range.", null, r => r.date + "#" + r.ticker + "#" + r.overall,
@@ -1304,6 +1307,12 @@ async function boot() {
   canhRangeChips.forEach(c => c.onclick = () => {
     canHistRange = +c.dataset.days;
     canhRangeChips.forEach(x => x.classList.toggle("active", x === c));
+    renderCANHistory();
+  });
+  const canhWayChips = document.querySelectorAll("#canh-way .chip");
+  canhWayChips.forEach(c => c.onclick = () => {
+    canHistWay = c.dataset.w;
+    canhWayChips.forEach(x => x.classList.toggle("active", x === c));
     renderCANHistory();
   });
   const canhSearchEl = document.getElementById("canh-search");
