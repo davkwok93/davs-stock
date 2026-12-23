@@ -79,7 +79,9 @@ continuation rankings: 26 different shapes. Every shape also needs a rise or a f
 - Average body = mean of |close - open| over the 20 days before the shape
 - Rise / fall before, agreed: best-fit slope of the 3 closes before the shape / their average. Rise above +0.364% a day,
   fall below -0.364%, flat in between (shape does not count). The 27 boxes keep their own 7 days
-- Still open: near, same price, doji, long / no wick, drifting
+- Near, agreed: "closes near its high / low" = in the top / bottom 30% of that day's range (soldiers, crows, inverted
+  hammer day 1); "opens near the last close" = within 0.25x the average body (identical three crows, deliberation)
+- Still open: same price, doji, long / no wick, drifting
 
 **Boxes and candle shapes stay separate (David).** They are not combined.
 
