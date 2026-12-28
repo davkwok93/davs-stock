@@ -11,7 +11,7 @@ Planning notes that update `BACKTEST_PLAN.md`. Where the two differ, this file w
 - 3 rows have an open or low that does not fit the day's range: SHEL 2021-05-05, SHEL 2023-01-24, TM 2026-12-22.
 - **Learn Jan 2022 to Dec 2024 (753 days), Test Jan to Dec 2025 (250 days), 2026 saved for one final check.**
   2026 is now used up for the candle shapes (the CAN tab counts it). It is still unseen for the 27 boxes, XGBoost and
-  CNN, except JNJ, AVGO, MU and BAC, whose 2026 boxes we have looked at.
+  CNN, except JNJ, AVGO, MU, BAC and NVS, whose 2026 boxes we have looked at.
   (David changed this from Learn to May 2025 / Test Jun to Dec 2025, because that test was too short.)
 
 ## Step 2: Three ways
