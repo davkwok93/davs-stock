@@ -94,3 +94,27 @@ changing the model until 2025 looks good: that is just finding luck.
 - Work on your own branch, commit and push there. Do not touch `main` or the live dashboard without David's yes.
 - The dashboard (Vol, BB, CAN) belongs to chat A and other chats.
 - No pull request unless David asks. No keys or personal details in the project, the site is public.
+
+## Result (run Dec 28, 2026)
+**It does not work well enough to trade. 5-day test on 2025: 2 of 5 rules met, so FAILED.** 2025 was run once.
+
+| 2025, 5 days ahead | Result | OK? |
+|---|---|---|
+| Top 10 against the average, after 0.2% cost (0.1% buy + 0.1% sell) | +0.04% | yes |
+| Top 10 against bottom 10, before cost | +0.24% against -0.30% | yes |
+| Bigger than luck (monthly t of 2 or more, set before the run) | t = 0.06 | no |
+| Without the best month (Sep) | -0.13% | no |
+| Without the best stock (AMD) | -0.05% | no |
+
+- Its picks beat the average 51% of the time; any stock on any day does so 49% of the time
+- Same test for simple rules, after cost: fell most in 5 days +0.06%, rose most in 20 days -0.21%, random -0.20%. XGBoost adds nothing
+- 20 days ahead: +0.16% after cost, also luck. Fell most in 5 days +0.51%, rose most in 20 days +0.23%
+- Learning years: 8 settings tried per time span. The order was backwards in 2023 and barely right in 2024
+- **2026 was not tested**, because 2025 failed. It is still unseen as a test for XGBoost. Today's list does learn from 2026
+- It looks mostly at how jumpy a stock is and its past change. Candles, shapes and volume count for almost nothing
+- Data note: the saved file misses 2 dividends of RY (Oct 2025, Jan 2026), about 0.7% each. Too small to change the result.
+  Today's list uses fresh prices
+
+Files: `xgb_report.html` (the page), `scripts/xgb_features.py` (inputs + no-future check), `scripts/xgb_test.py` (tune, test),
+`scripts/xgb_today.py` (today's list), `scripts/xgb_page.py`, `data/xgb_settings.json`, `data/xgb_results.json`,
+`data/xgb_picks.csv`, `data/xgb_today.json`. Needs `pip install xgboost scikit-learn yfinance pandas`.
