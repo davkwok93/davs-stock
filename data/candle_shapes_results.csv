@@ -1,0 +1,61 @@
+days,period,shape,says,cases,right_pct,avg_change,vs_all_stocks
+5,learn,Morning star,up,483,47.619,-0.325,0.016
+5,learn,Evening star,down,513,47.953,0.196,-0.014
+5,learn,Three white soldiers,up,838,52.625,0.012,-0.062
+5,learn,Three black crows,down,539,50.649,0.286,0.044
+5,learn,Three inside up,up,399,55.89,0.387,0.003
+5,learn,Three inside down,down,357,51.261,0.294,0.193
+5,learn,Three outside up,up,732,52.869,0.133,0.089
+5,learn,Three outside down,down,690,47.971,0.529,0.162
+5,learn,"Any normal day, up",up,48945,53.638,0.359,0.0
+5,learn,"Any normal day, down",down,48945,46.236,0.359,0.0
+5,test,Morning star,up,136,63.235,0.705,-0.127
+5,test,Evening star,down,139,44.604,1.043,0.375
+5,test,Three white soldiers,up,275,54.909,0.423,0.14
+5,test,Three black crows,down,126,42.063,0.126,0.065
+5,test,Three inside up,up,145,62.069,0.509,-0.218
+5,test,Three inside down,down,114,43.86,1.068,0.286
+5,test,Three outside up,up,241,53.942,-0.185,-0.483
+5,test,Three outside down,down,223,49.327,0.23,-0.307
+5,test,"Any normal day, up",up,16250,57.182,0.691,0.0
+5,test,"Any normal day, down",down,16250,42.726,0.691,0.0
+20,learn,Morning star,up,483,49.275,0.585,-0.281
+20,learn,Evening star,down,513,44.055,0.872,-0.56
+20,learn,Three white soldiers,up,838,55.131,0.792,-0.287
+20,learn,Three black crows,down,539,37.662,2.776,0.805
+20,learn,Three inside up,up,399,57.644,1.522,-0.07
+20,learn,Three inside down,down,357,44.258,1.051,-0.314
+20,learn,Three outside up,up,732,57.923,1.76,0.315
+20,learn,Three outside down,down,690,40.145,1.593,0.307
+20,learn,"Any normal day, up",up,48945,56.423,1.543,0.0
+20,learn,"Any normal day, down",down,48945,43.533,1.543,0.0
+20,test,Morning star,up,136,62.5,2.515,-0.366
+20,test,Evening star,down,139,39.568,3.292,1.404
+20,test,Three white soldiers,up,275,56.0,1.496,-0.432
+20,test,Three black crows,down,126,39.683,2.706,0.471
+20,test,Three inside up,up,145,62.069,1.974,-1.14
+20,test,Three inside down,down,114,40.351,3.814,1.481
+20,test,Three outside up,up,241,55.602,1.205,-0.768
+20,test,Three outside down,down,223,37.668,2.794,0.541
+20,test,"Any normal day, up",up,16250,60.646,2.736,0.0
+20,test,"Any normal day, down",down,16250,39.323,2.736,0.0
+60,learn,Morning star,up,483,56.522,3.09,-0.606
+60,learn,Evening star,down,513,42.105,2.709,-1.676
+60,learn,Three white soldiers,up,838,56.802,2.475,-1.338
+60,learn,Three black crows,down,539,38.59,5.874,-0.163
+60,learn,Three inside up,up,399,60.652,4.624,-0.672
+60,learn,Three inside down,down,357,42.857,3.516,-0.885
+60,learn,Three outside up,up,732,61.885,5.58,1.11
+60,learn,Three outside down,down,690,34.928,5.935,0.162
+60,learn,"Any normal day, up",up,48945,61.841,4.903,0.0
+60,learn,"Any normal day, down",down,48945,38.151,4.903,0.0
+60,test,Morning star,up,136,62.5,4.255,-2.37
+60,test,Evening star,down,139,38.849,6.46,-1.268
+60,test,Three white soldiers,up,275,68.0,7.026,0.269
+60,test,Three black crows,down,126,28.571,6.717,0.362
+60,test,Three inside up,up,145,68.276,5.422,-2.401
+60,test,Three inside down,down,114,45.614,4.833,-2.496
+60,test,Three outside up,up,241,66.39,5.813,-1.434
+60,test,Three outside down,down,223,31.839,7.004,-0.362
+60,test,"Any normal day, up",up,16250,66.332,7.859,0.0
+60,test,"Any normal day, down",down,16250,33.668,7.859,0.0
